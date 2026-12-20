@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATM Photography</title>
+<meta name="theme-color" content="#12202B">
+<link rel="manifest" href="manifest.json?v=4">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EEF0F2;--ink:#12202B;--mute:#586471;--line:#C9D0D7;--acc:#2540D9;--hot:#F2B705;--d:'Bricolage Grotesque',Georgia,serif;--b:'Instrument Sans',Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--b)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+nav b{font:800 20px var(--d)}
+nav div{display:flex;gap:18px;align-items:center;font-size:15px}
+nav a{text-decoration:none}
+nav .go{background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:3px;font-weight:600}
+@media(max-width:600px){nav a:not(.go){display:none}}
+.wrap{max-width:1100px;margin:auto;padding:64px 20px}
+h1,h2,h3{font-family:var(--d);line-height:1.05;margin:0}
+h1{font-size:clamp(44px,9vw,104px);font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+.lead{color:var(--mute);max-width:56ch;margin:0 0 28px}
+.hero{padding-top:40px}
+.hero p{font-size:20px;max-width:30ch;margin:20px 0 26px}
+.btn{display:inline-block;border:0;border-radius:3px;padding:14px 24px;font:600 16px var(--b);text-decoration:none;cursor:pointer;background:var(--acc);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.strip{position:relative;display:flex;gap:8px;background:var(--ink);padding:26px 10px;margin-top:40px}
+.strip:before,.strip:after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,var(--paper) 0 10px,transparent 10px 22px)}
+.strip:before{top:9px}.strip:after{bottom:9px}
+.strip img{flex:1;min-width:0;aspect-ratio:3/4;object-fit:cover;width:100%;display:block}
+.strip img:nth-child(2){margin-top:-10px;margin-bottom:10px}
+.about{display:grid;grid-template-columns:1fr 1.2fr;gap:36px;align-items:center}
+.about img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+@media(max-width:700px){.about{grid-template-columns:1fr}}
+.sheet{counter-reset:f;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.sheet figure{margin:0;counter-increment:f;background:var(--ink);padding:6px 6px 22px;position:relative}
+.sheet figure:after{content:counter(f);position:absolute;left:8px;bottom:3px;color:var(--hot);font:600 12px var(--b)}
+.sheet img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in}
+.sheet figure:nth-child(7n+1){grid-column:span 2;grid-row:span 2}
+.sheet figure:nth-child(7n+1) img{height:100%;aspect-ratio:auto}
+.fx{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.fx.in{opacity:1;transform:none}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;border:1.5px solid var(--ink)}
+.pack{padding:28px;border-right:1.5px solid var(--ink)}
+.pack:last-child{border:0}
+.pack:nth-child(2){background:var(--ink);color:var(--paper)}
+.pack h3{font-size:22px}.pack .pr{font:800 44px var(--d);margin:12px 0}.pack p{margin:0 0 18px;opacity:.85}
+@media(max-width:700px){.pack{border-right:0;border-bottom:1.5px solid var(--ink)}}
+.form{max-width:520px;background:#fff;border:1.5px solid var(--ink);padding:26px;margin:0 0 20px}
+label{display:block;margin-top:14px;font-weight:600;font-size:15px}
+input,select,textarea{width:100%;padding:13px;margin-top:6px;border:1.5px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);font:16px var(--b)}
+.form .btn{width:100%;margin-top:14px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;margin-top:8px}.chk input{width:auto;margin:0}
+.msg{font-weight:600;color:var(--acc);margin:12px 0 0}
+.green{background:#13795B}.dark{background:var(--ink)}.red{background:#B42318}
+#receipt{display:none;border:2px dashed var(--ink);padding:20px;margin-top:16px;background:var(--paper)}
+#receipt .code{font:800 34px var(--d)}
+details{border-top:1.5px solid var(--ink);padding:14px 0;max-width:720px}
+details:last-of-type{border-bottom:1.5px solid var(--ink)}
+summary{font:600 18px var(--b);cursor:pointer}details p{margin:10px 0 0;color:var(--mute)}
+.rev{border-left:4px solid var(--hot);padding:4px 14px;margin:14px 0;max-width:620px}
+.dl{display:block;text-align:center;background:var(--acc);color:#fff;padding:10px;text-decoration:none;font-weight:600}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:20px}
+.cg img{width:100%;display:block}
+footer{background:var(--ink);color:var(--paper);padding:34px 20px;text-align:center}
+#lb{display:none;position:fixed;inset:0;z-index:99;background:#12202Bf2;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:92vh}
+#wa{position:fixed;right:16px;bottom:16px;z-index:30;background:#1FA855;color:#fff;border-radius:50px;padding:13px 20px;font-weight:600;text-decoration:none;box-shadow:0 6px 18px #0004}
+@media(prefers-reduced-motion:reduce){.fx{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;top:0;left:0;width:100%}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script src="https://js.paystack.co/v2/inline.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+<nav><b id="navName">ATM Photography</b><div><a href="#work">Work</a><a href="#packages">Packages</a><a href="#myphotos">My photos</a><a class="go" href="#book">Book a shoot</a></div></nav>
+
+<header class="wrap hero">
+<h1 id="bizName">ATM Photography</h1>
+<p id="tagline"></p>
+<a class="btn" href="#book">Book a shoot</a> <a class="btn alt" id="igBtn" target="_blank" rel="noopener">Instagram</a>
+<div class="strip" id="strip"></div>
+</header>
+
+<section class="wrap" id="about"><div class="about"><img id="aboutImg" alt="Photographer"><div><h2 id="aboutName"></h2><p id="aboutText" class="lead"></p><p>Based in <span class="loc"></span>. Portraits, events and weddings.</p><a class="btn" href="#book">Book with me</a></div></div></section>
+
+<section class="wrap" id="work"><h2>Recent work</h2><p class="lead">Tap a photo to see it full size.</p><div class="sheet" id="gallery"></div></section>
+
+<section class="wrap" id="packages"><h2>Packages</h2><p class="lead">Choose a package, then add extras when you book.</p><div class="packs" id="packs"></div></section>
+
+<section class="wrap" id="book"><h2>Book a shoot</h2><p class="lead">Pick a date and time. Pay half as a deposit to confirm your slot.</p>
+<div class="form">
+<label for="name">Full name</label><input id="name" autocomplete="name">
+<label for="phone">Phone or WhatsApp</label><input id="phone" type="tel" autocomplete="tel" placeholder="055 123 4567">
+<label for="email">Email for your confirmation</label><input id="email" type="email" autocomplete="email">
+<label for="package">Package</label><select id="package"></select>
+<label>Extras</label><div id="addons"></div>
+<label for="date">Date</label><input id="date" type="date">
+<label for="time">Time</label><select id="time"></select>
+<button class="btn" id="bookBtn" onclick="book()">Book now</button>
+<p class="msg" id="msg" role="status"></p>
+<div id="receipt"></div>
+<button class="btn green" id="payBtn" style="display:none" onclick="payDeposit(currentBooking)">Pay deposit online</button>
+<button class="btn dark" id="printBtn" style="display:none" onclick="window.print()">Print or save receipt</button>
+<a class="btn alt" id="waBook" style="display:none;width:100%;text-align:center;margin-top:10px" target="_blank" rel="noopener">Send details on WhatsApp</a>
+</div></section>
+
+<section class="wrap" id="manage"><h2>Check, pay or reschedule</h2><p class="lead">Use the booking code from your receipt.</p>
+<div class="form">
+<label for="ccode">Booking code</label><input id="ccode" placeholder="ATM-1234">
+<label for="cphone">Phone used to book</label><input id="cphone" type="tel">
+<button class="btn dark" onclick="checkBooking()">Check status</button>
+<button class="btn green" id="cpayBtn" style="display:none" onclick="payDeposit(checkedBooking)">Pay deposit online</button>
+<label for="rdate">New date</label><input id="rdate" type="date">
+<label for="rtime">New time</label><select id="rtime"></select>
+<button class="btn" onclick="rescheduleBooking()">Reschedule</button>
+<button class="btn red" onclick="cancelBooking()">Cancel booking</button>
+<p class="msg" id="cmsg" role="status"></p>
+</div></section>
+
+<section class="wrap" id="myphotos"><h2>My photos</h2><p class="lead">Your finished photos appear here 3 to 5 days after your shoot.</p>
+<div class="form">
+<label for="pcode">Booking code</label><input id="pcode" placeholder="ATM-1234">
+<label for="pphone">Phone used to book</label><input id="pphone" type="tel">
+<button class="btn" onclick="viewGallery()">View my photos</button>
+<p class="msg" id="pmsg" role="status"></p>
+</div><div class="cg" id="clientGallery"></div></section>
+
+<section class="wrap"><h2>Questions</h2>
+<details><summary>How do I book?</summary><p>Choose a package, date and time above, then pay the deposit online or by MoMo to <span class="momo"></span>.</p></details>
+<details><summary>How much is the deposit?</summary><p>Half of the total. Your slot is confirmed once it is paid.</p></details>
+<details><summary>Can I reschedule?</summary><p>Yes. Use the check section above with your code and phone, at least 24 hours before your shoot.</p></details>
+<details><summary>Where are you based?</summary><p><span class="loc"></span>. I also travel for events and weddings.</p></details>
+</section>
+
+<section class="wrap"><h2>What clients say</h2><div id="reviews"></div>
+<div class="form">
+<label for="rname">Your name</label><input id="rname">
+<label for="stars">Rating</label><select id="stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+<label for="comment">Comment</label><textarea id="comment" rows="3"></textarea>
+<button class="btn" onclick="rate()">Send rating</button><p class="msg" id="rmsg" role="status"></p>
+</div></section>
+
+<footer><span id="footName"></span> · <span class="loc"></span> · <span id="footPhone"></span><br><a id="igFoot" target="_blank" rel="noopener"></a></footer>
+<div id="lb" onclick="this.style.display='none'"><img id="lbImg" alt=""></div>
+<a id="wa" target="_blank" rel="noopener">WhatsApp</a>
+
+<script>
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
+firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6LcsbksuAAAAAEgHJSSq0_KFXNgBIWBZoSVnxJ0u'),true);
+var db=firebase.firestore(),currentBooking=null,checkedBooking=null;
+var S={bizName:"ATM Photography",tagline:"Portraits, events and weddings in Accra, Ghana",hero:"",color:"#2540D9",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",emailPublicKey:"5v9x0yXQW3_k4sEAe",emailServiceId:"service_190b55a",emailTemplateId:"template_pyhl3rq",paystackKey:"pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hour shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function cleanPhone(p){return(p||"").replace(/\D/g,"").slice(-9);}
+function lines(t){return(t||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);}
+var today=new Date().toISOString().split("T")[0];$("date").min=today;$("rdate").min=today;
+
+/* images fade in as they scroll into view */
+var imgIo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");imgIo.unobserve(e.target);}});},{threshold:.1});
+function revealImgs(){document.querySelectorAll(".sheet img:not(.seen),.cg img:not(.seen)").forEach(function(i,n){i.classList.add("seen","fx");i.style.transitionDelay=(n%4)*90+"ms";imgIo.observe(i);});}
+document.addEventListener("click",function(e){var t=e.target;if(t.tagName==="IMG"&&t.closest(".sheet,.cg")){$("lbImg").src=t.src;$("lb").style.display="flex";}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("lb").style.display="none";});
+
+function applySettings(){
+document.documentElement.style.setProperty("--acc",S.color||"#2540D9");
+document.title=S.bizName;
+$("bizName").textContent=S.bizName;$("navName").textContent=S.bizName;$("tagline").textContent=S.tagline;
+$("footName").textContent=S.bizName;$("footPhone").textContent=S.phone;$("aboutName").textContent="Hi, I'm behind the camera.";
+$("aboutText").textContent=S.about||("Welcome to "+S.bizName+". I take clean, honest photos of people and moments you will want to keep. Book a shoot and let's make something good.");
+document.querySelectorAll(".momo").forEach(function(x){x.textContent=S.momo;});
+document.querySelectorAll(".loc").forEach(function(x){x.textContent=S.location;});
+var ig="https://instagram.com/"+encodeURIComponent(S.instagram);
+$("igBtn").href=ig;$("igBtn").textContent="@"+S.instagram;$("igFoot").href=ig;$("igFoot").textContent="@"+S.instagram+" on Instagram";
+$("wa").href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I want to book a shoot");
+var ph=lines(S.photos);
+$("aboutImg").src=S.aboutPhoto||ph[0]||S.hero||"";
+var st=ph.slice(0,3);if(!st.length&&S.hero)st=[S.hero];
+$("strip").style.display=st.length?"flex":"none";
+$("strip").innerHTML=st.map(function(p){return'<img src="'+esc(p)+'" alt="">';}).join("");
+$("gallery").innerHTML=ph.map(function(p){return'<figure><img loading="lazy" src="'+esc(p)+'" alt="Photo by '+esc(S.bizName)+'"></figure>';}).join("");
+var packs=[[S.p1name,S.p1price,S.p1desc],[S.p2name,S.p2price,S.p2desc],[S.p3name,S.p3price,S.p3desc]];
+$("packs").innerHTML=packs.map(function(p){return'<div class="pack"><h3>'+esc(p[0])+'</h3><div class="pr">'+esc(S.currency)+esc(p[1])+'</div><p>'+esc(p[2])+'</p><a class="btn'+'" href="#book" style="background:var(--hot);color:#12202B">Choose</a></div>';}).join("");
+$("package").innerHTML=packs.map(function(p){return'<option value="'+Number(p[1])+'">'+esc(p[0])+' - '+esc(S.currency)+esc(p[1])+'</option>';}).join("");
+var ad=[[S.a1name,S.a1price],[S.a2name,S.a2price],[S.a3name,S.a3price]];
+$("addons").innerHTML=ad.map(function(a){return'<label class="chk"><input type="checkbox" class="extra" value="'+Number(a[1])+'" data-name="'+esc(a[0])+'"> '+esc(a[0])+' (+'+esc(S.currency)+esc(a[1])+')</label>';}).join("");
+var t=(S.times||"09:00").split(",").map(function(x){x=x.trim();return"<option>"+esc(x)+"</option>";}).join("");
+$("time").innerHTML=t;$("rtime").innerHTML=t;
+revealImgs();
+}
+async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(d.exists){var x=d.data();Object.keys(x).forEach(function(k){if(x[k]!=="")S[k]=x[k];});}}catch(e){}applySettings();}
+loadSettings();
+
+function sendMail(b,subject,rows){
+if(!b||!b.email)return;
+emailjs.init({publicKey:S.emailPublicKey});
+emailjs.send(S.emailServiceId,S.emailTemplateId,{to_email:b.email,subject:subject,message:"<div style='font:16px/1.7 Arial'>"+rows.join("<br>")+"</div>"}).catch(function(e){console.log("Email error",e);});
+}
+function showReceipt(b){
+var r=$("receipt");
+r.innerHTML="<b>"+esc(S.bizName)+"</b><br>"+esc(S.location)+" · "+esc(S.phone)+"<hr><div>Booking receipt</div><div class='code'>"+esc(b.code)+"</div><p><b>Name:</b> "+esc(b.name)+"<br><b>Package:</b> "+esc(b.packageName)+"<br><b>Extras:</b> "+(b.extras&&b.extras.length?esc(b.extras.join(", ")):"None")+"<br><b>When:</b> "+esc(b.date)+" at "+esc(b.time)+"</p><p><b>Total:</b> "+esc(S.currency)+esc(b.total)+"<br><b>Deposit:</b> "+esc(S.currency)+esc(b.deposit)+"<br><b>Status:</b> "+esc(b.status)+(b.payRef?"<br><b>Payment ref:</b> "+esc(b.payRef):"")+"</p><p>Keep this code. You need it to pay, reschedule or open your photos.</p>";
+r.style.display="block";$("printBtn").style.display="block";
+}
+
+function payDeposit(b){
+if(!b){alert("Book first, then pay.");return;}
+var email=b.email||$("email").value.trim();
+if(!email||email.indexOf("@")<1){email=prompt("Enter your email for the payment receipt:");if(!email)return;}
+PaystackPop.setup({key:S.paystackKey,email:email,amount:Math.round(Number(b.deposit)*100),currency:"GHS",ref:b.code+"-"+Date.now(),
+metadata:{custom_fields:[{display_name:"Booking Code",variable_name:"code",value:b.code}]},
+callback:function(r){
+b.status="Paid";b.payRef=r.reference;b.email=email;
+db.collection("bookings").doc(b.code).update({status:"Paid",payRef:r.reference,email:email});
+sendMail(b,"Deposit paid - "+b.code,["Hello "+esc(b.name)+",","Your deposit is paid and your shoot is <b>confirmed</b>.","<b>Code:</b> "+esc(b.code),"<b>When:</b> "+esc(b.date)+" at "+esc(b.time),"<b>Balance:</b> "+esc(S.currency)+(b.total-b.deposit),esc(S.bizName)+" · "+esc(S.phone)]);
+$("msg").textContent="Deposit paid. Booking "+b.code+" is confirmed.";$("cmsg").textContent=$("msg").textContent;
+$("payBtn").style.display="none";$("cpayBtn").style.display="none";showReceipt(b);
+},onClose:function(){$("msg").textContent="Payment not completed. You can pay again with the green button.";}}).openIframe();
+}
+
+async function book(){
+var name=$("name").value.trim(),phone=$("phone").value.trim(),email=$("email").value.trim(),pk=$("package"),date=$("date").value,time=$("time").value,msg=$("msg");
+if(!name||cleanPhone(phone).length<9||!date||!time){msg.textContent="Enter your name, a valid phone number, a date and a time.";return;}
+if((S.blocked||"").split(",").map(function(x){return x.trim();}).indexOf(date)>-1){msg.textContent="We are closed on "+date+". Pick another date.";return;}
+var extras=[],ex=0;document.querySelectorAll(".extra:checked").forEach(function(x){extras.push(x.dataset.name);ex+=Number(x.value);});
+var total=Number(pk.value)+ex,pname=pk.options[pk.selectedIndex].text,slotRef=db.collection("slots").doc(date+"_"+time),b;
+$("bookBtn").disabled=true;msg.textContent="Checking the slot...";
+try{
+for(var n=0;n<6;n++){
+var code="ATM-"+Math.floor(10000+Math.random()*90000),bRef=db.collection("bookings").doc(code);
+b={code:code,name:name,phone:phone,email:email,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:total/2,status:"Pending Deposit",createdAt:new Date().toISOString()};
+try{
+await db.runTransaction(async function(t){
+var s=await t.get(slotRef);if(s.exists&&s.data().status!=="Cancelled")throw new Error("SLOT");
+var c=await t.get(bRef);if(c.exists)throw new Error("CODE");
+t.set(slotRef,{date:date,time:time,code:code,status:"Booked"});t.set(bRef,b);});
+break;
+}catch(e){if(e.message==="CODE"&&n<5)continue;throw e;}
+}
+currentBooking=b;
+sendMail(b,"Booking received - "+b.code,["Hello "+esc(name)+",","Thank you for booking with <b>"+esc(S.bizName)+"</b>.","<b>Code:</b> "+esc(b.code),"<b>When:</b> "+esc(date)+" at "+esc(time),"<b>Package:</b> "+esc(pname),"<b>Total:</b> "+esc(S.currency)+total,"<b>Deposit due:</b> "+esc(S.currency)+b.deposit,"Pay the deposit on our website to confirm your slot."]);
+msg.textContent="Booking received. Pay the deposit below to confirm your slot.";
+showReceipt(b);
+$("payBtn").textContent="Pay deposit "+S.currency+b.deposit+" online";$("payBtn").style.display="block";
+var w=$("waBook");w.href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I am "+name+". Code "+b.code+". "+pname+" on "+date+" at "+time+". Total "+S.currency+total+", deposit "+S.currency+b.deposit);w.style.display="block";
+}catch(e){msg.textContent=e.message==="SLOT"?"Sorry, "+date+" at "+time+" is taken. Pick another time.":"Could not book: "+e.message;}
+$("bookBtn").disabled=false;
+}
+
+async function getMyBooking(){
+var code=$("ccode").value.trim().toUpperCase(),phone=$("cphone").value.trim(),out=$("cmsg");
+if(!code||!phone){out.textContent="Enter your code and phone number.";return null;}
+var d=await db.collection("bookings").doc(code).get();
+if(!d.exists||cleanPhone(d.data().phone)!==cleanPhone(phone)){out.textContent="No booking matches that code and phone number.";return null;}
+return d.data();
+}
+async function checkBooking(){
+var out=$("cmsg");out.textContent="Checking...";
+try{var b=await getMyBooking();if(!b)return;checkedBooking=b;
+out.textContent=b.name+" · "+b.date+" at "+b.time+" · "+(b.packageName||b.package)+" · Status: "+b.status;
+var pb=$("cpayBtn");if(b.status==="Pending Deposit"){pb.textContent="Pay deposit "+S.currency+b.deposit+" online";pb.style.display="block";}else pb.style.display="none";
+}catch(e){out.textContent="Error: "+e.message;}
+}
+async function rescheduleBooking(){
+var out=$("cmsg"),nd=$("rdate").value,nt=$("rtime").value;
+if(!nd||!nt){out.textContent="Pick a new date and time first.";return;}
+try{
+var b=await getMyBooking();if(!b)return;
+if(b.status==="Cancelled"||b.status==="Done"){out.textContent="This booking can't be rescheduled. Status: "+b.status;return;}
+if(b.date===nd&&b.time===nt){out.textContent="That is already your date and time.";return;}
+if((S.blocked||"").split(",").map(function(x){return x.trim();}).indexOf(nd)>-1){out.textContent="We are closed on "+nd+".";return;}
+if(!confirm("Move "+b.code+" to "+nd+" at "+nt+"?"))return;
+var nRef=db.collection("slots").doc(nd+"_"+nt),oRef=db.collection("slots").doc(b.date+"_"+b.time);
+await db.runTransaction(async function(t){
+var s=await t.get(nRef);if(s.exists&&s.data().status!=="Cancelled"&&s.data().code!==b.code)throw new Error("SLOT");
+t.set(oRef,{date:b.date,time:b.time,code:b.code,status:"Cancelled"},{merge:true});
+t.set(nRef,{date:nd,time:nt,code:b.code,status:"Booked"});
+t.update(db.collection("bookings").doc(b.code),{date:nd,time:nt});});
+sendMail(b,"Booking rescheduled - "+b.code,["Hello "+esc(b.name)+",","Your booking <b>"+esc(b.code)+"</b> moved from "+esc(b.date)+" "+esc(b.time)+" to <b>"+esc(nd)+" at "+esc(nt)+"</b>."]);
+out.textContent="Rescheduled. "+b.code+" is now "+nd+" at "+nt+".";checkedBooking=Object.assign({},b,{date:nd,time:nt});
+}catch(e){out.textContent=e.message==="SLOT"?"That time is taken. Pick another.":"Error: "+e.message;}
+}
+async function cancelBooking(){
+var out=$("cmsg");
+try{var b=await getMyBooking();if(!b)return;
+if(b.status==="Cancelled"||b.status==="Done"){out.textContent="This booking is already "+b.status.toLowerCase()+".";return;}
+if(!confirm("Cancel booking "+b.code+" on "+b.date+" at "+b.time+"?"))return;
+await db.collection("bookings").doc(b.code).update({status:"Cancelled"});
+await db.collection("slots").doc(b.date+"_"+b.time).set({date:b.date,time:b.time,code:b.code,status:"Cancelled"},{merge:true});
+sendMail(b,"Booking cancelled - "+b.code,["Hello "+esc(b.name)+",","Your booking <b>"+esc(b.code)+"</b> on "+esc(b.date)+" at "+esc(b.time)+" is cancelled. That time is free again."]);
+out.textContent="Booking "+b.code+" is cancelled.";$("cpayBtn").style.display="none";
+}catch(e){out.textContent="Error: "+e.message;}
+}
+
+async function viewGallery(){
+var code=$("pcode").value.trim().toUpperCase(),phone=$("pphone").value.trim(),out=$("pmsg"),box=$("clientGallery");
+box.innerHTML="";if(!code||!phone){out.textContent="Enter your code and phone number.";return;}
+out.textContent="Loading your photos...";
+try{
+var bd=await db.collection("bookings").doc(code).get();
+if(!bd.exists||cleanPhone(bd.data().phone)!==cleanPhone(phone)){out.textContent="No booking matches that code and phone number.";return;}
+var gd=await db.collection("galleries").doc(code).get();
+if(!gd.exists){out.textContent="Your photos are not ready yet. Check again soon.";return;}
+var g=gd.data(),ph=lines(g.photos);
+out.textContent="Welcome "+(g.name||bd.data().name)+". "+ph.length+" photo(s) ready.";
+box.innerHTML=ph.map(function(p,i){return"<div><img loading='lazy' src='"+esc(p)+"' alt='Your photo "+(i+1)+"'><a class='dl' href='"+esc(p)+"' target='_blank' rel='noopener' download>Download photo "+(i+1)+"</a></div>";}).join("");
+revealImgs();
+}catch(e){out.textContent="Error: "+e.message;}
+}
+
+async function rate(){
+var name=$("rname").value.trim(),stars=Math.min(5,Math.max(1,Number($("stars").value)||5)),c=$("comment").value.trim();
+if(!name||!c){$("rmsg").textContent="Add your name and a comment.";return;}
+try{await db.collection("reviews").add({name:name.slice(0,60),stars:stars,comment:c.slice(0,500),createdAt:new Date().toISOString()});
+$("rmsg").textContent="Thank you for rating us.";$("comment").value="";loadReviews();
+}catch(e){$("rmsg").textContent="Error: "+e.message;}
+}
+async function loadReviews(){
+try{var snap=await db.collection("reviews").get(),h="";
+snap.forEach(function(d){var r=d.data();h+="<div class='rev'><b>"+"★".repeat(Math.min(5,Math.max(1,Number(r.stars)||1)))+"</b><p style='margin:4px 0'>"+esc(r.comment)+"</p><small>"+esc(r.name)+"</small></div>";});
+$("reviews").innerHTML=h||"<p class='lead'>No ratings yet. Be the first.</p>";}catch(e){}
+}
+loadReviews();
+</script>
+</body>
+</html>
