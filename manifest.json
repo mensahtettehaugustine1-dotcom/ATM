@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "ATM Photography",
+  "short_name": "ATM",
+  "description": "Book portrait, event and wedding shoots in Accra",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF0F2",
+  "theme_color": "#12202B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
