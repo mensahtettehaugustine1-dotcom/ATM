@@ -332,6 +332,17 @@ snap.forEach(function(d){var r=d.data();h+="<div class='rev'><b>"+"★".repeat(M
 $("reviews").innerHTML=h||"<p class='lead'>No ratings yet. Be the first.</p>";}catch(e){}
 }
 loadReviews();
+<script>
+(function(){
+  var n=0,t;
+  var logo=document.querySelector("nav b, header b, .logo");
+  if(!logo)return;
+  logo.addEventListener("click",function(){
+    n++;clearTimeout(t);
+    t=setTimeout(function(){n=0;},2000);
+    if(n>=5)location.href="admin.html";
+  });
+})();
 </script>
 </body>
 </html>
