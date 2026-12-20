@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin - ATM Photography</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EEF0F2;--ink:#12202B;--mute:#586471;--line:#C9D0D7;--acc:#2540D9;--hot:#F2B705;--d:'Bricolage Grotesque',Georgia,serif;--b:'Instrument Sans',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--b);padding:16px}
+.wrap{max-width:760px;margin:auto}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:4px 0 16px;border-bottom:1.5px solid var(--ink);margin-bottom:18px}
+nav b{font:800 22px var(--d)}
+nav a{background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:3px;font-weight:600;text-decoration:none;font-size:14px}
+h1,h2,h3{font-family:var(--d);margin:0;line-height:1.1}
+h2{font-size:26px;margin-bottom:12px}h3{font-size:18px;margin:22px 0 4px}
+.card{background:#fff;border:1.5px solid var(--ink);padding:22px;margin:16px 0}
+.sub{color:var(--mute);margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);margin:12px 0}
+.stat{padding:16px 10px;text-align:center;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.stat:nth-child(2n){border-right:0}.stat:nth-child(n+3){border-bottom:0}
+.stat b{display:block;font:800 30px var(--d)}.stat span{color:var(--mute);font-size:14px}
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);font:16px var(--b)}
+input[type=color]{height:46px;padding:4px}textarea{min-height:110px}
+button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:3px;background:var(--acc);color:#fff;font:600 16px var(--b);cursor:pointer}
+button.dark{background:var(--ink)}button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.row{display:flex;gap:8px}.row button{flex:1;padding:11px 4px}
+.paid{background:#13795B}.done{background:var(--ink)}.cancel{background:#B42318}
+.bk p{margin:8px 0}.bk .nm{font:800 20px var(--d)}
+.badge{display:inline-block;border:1.5px solid var(--ink);padding:1px 10px;font-size:13px;font-weight:600;background:var(--hot)}
+.wa{display:block;text-align:center;background:#1FA855;color:#fff;padding:11px;border-radius:3px;font-weight:600;text-decoration:none;margin:7px 0;font-size:15px}
+.msg{font-weight:600;color:var(--acc);margin:10px 0 0}
+#app{display:none}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<nav><b>ATM Admin</b><a href="index.html">View site</a></nav>
+
+<div class="card" id="loginBox">
+<h2>Log in</h2><p class="sub">Manage bookings, photos and site settings.</p>
+<label for="email">Email</label><input id="email" type="email" autocomplete="username">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+<button onclick="login()">Log in</button><p class="msg" id="loginMsg" role="status"></p>
+</div>
+
+<div id="app">
+<div class="card">
+<h2>Dashboard</h2>
+<div class="stats">
+<div class="stat"><b id="stBookings">0</b><span>Bookings</span></div>
+<div class="stat"><b id="stMoney">GH₵0</b><span>Paid so far</span></div>
+<div class="stat"><b id="stToday">0</b><span>Today</span></div>
+<div class="stat"><b id="stPending">0</b><span>Waiting for deposit</span></div>
+</div>
+<input id="search" placeholder="Search name, phone or code" aria-label="Search bookings" oninput="renderBookings()">
+<button onclick="enableAlerts()">Turn on live alerts</button>
+<button class="ghost" onclick="loadBookings()">Refresh</button>
+<button class="ghost" onclick="clearAll()">Delete all bookings</button>
+<button class="dark" onclick="logout()">Log out</button>
+<p class="msg" id="msg" role="status"></p>
+</div>
+
+<div class="card">
+<h2>Tomorrow's reminders</h2>
+<p class="sub" id="reminderInfo">Checking tomorrow's bookings...</p>
+<button onclick="sendTomorrowReminders(true)">Send reminders now</button>
+<p class="msg" id="reminderMsg" role="status"></p>
+</div>
+
+<div class="card">
+<h2>Site settings</h2>
+<label for="bizName">Business name</label><input id="bizName">
+<label for="tagline">Tagline</label><input id="tagline">
+<label for="hero">Hero photo link</label><input id="hero">
+<label for="color">Brand color</label><input id="color" type="color">
+<label for="currency">Currency</label><input id="currency">
+<label for="location">Location</label><input id="location">
+<label for="phone">Phone</label><input id="phone">
+<label for="whatsapp">WhatsApp number (233...)</label><input id="whatsapp">
+<label for="momo">MoMo number</label><input id="momo">
+<label for="instagram">Instagram username</label><input id="instagram">
+<label for="times">Times (comma separated)</label><input id="times">
+<label for="blocked">Closed dates (2026-12-25,2026-12-26)</label><input id="blocked">
+<label for="about">About text</label><textarea id="about"></textarea>
+<label for="aboutPhoto">About photo link</label><input id="aboutPhoto">
+<label for="photos">Gallery photo links (one per line)</label><textarea id="photos" style="min-height:160px"></textarea>
+<h3>Package 1</h3><input id="p1name" aria-label="Package 1 name"><input id="p1price" type="number" aria-label="Package 1 price"><input id="p1desc" aria-label="Package 1 description">
+<h3>Package 2</h3><input id="p2name" aria-label="Package 2 name"><input id="p2price" type="number" aria-label="Package 2 price"><input id="p2desc" aria-label="Package 2 description">
+<h3>Package 3</h3><input id="p3name" aria-label="Package 3 name"><input id="p3price" type="number" aria-label="Package 3 price"><input id="p3desc" aria-label="Package 3 description">
+<h3>Extras</h3>
+<input id="a1name" aria-label="Extra 1 name"><input id="a1price" type="number" aria-label="Extra 1 price">
+<input id="a2name" aria-label="Extra 2 name"><input id="a2price" type="number" aria-label="Extra 2 price">
+<input id="a3name" aria-label="Extra 3 name"><input id="a3price" type="number" aria-label="Extra 3 price">
+<h3>Email and payment</h3>
+<label for="emailPublicKey">EmailJS public key</label><input id="emailPublicKey" value="5v9x0yXQW3_k4sEAe">
+<label for="emailServiceId">EmailJS service ID</label><input id="emailServiceId" value="service_190b55a">
+<label for="emailTemplateId">EmailJS template ID</label><input id="emailTemplateId" value="template_pyhl3rq">
+<label for="paystackKey">Paystack public key</label><input id="paystackKey" value="pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee">
+<button onclick="saveSettings()">Save settings</button>
+</div>
+
+<div class="card">
+<h2>Client gallery</h2><p class="sub">Add a client's photos. They open them with their booking code.</p>
+<label for="gcode">Booking code</label><input id="gcode" placeholder="ATM-12345">
+<label for="gname">Client name</label><input id="gname">
+<label for="gphotos">Photo links (one per line)</label><textarea id="gphotos" style="min-height:160px"></textarea>
+<button onclick="saveGallery()">Save client gallery</button>
+<button class="ghost" onclick="loadGalleryAdmin()">Load existing gallery</button>
+<p class="msg" id="gmsg" role="status"></p>
+</div>
+
+<h2 style="margin-top:26px">Bookings</h2>
+<div id="bookings"></div>
+</div>
+</div>
+
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
+var db=firebase.firestore(),auth=firebase.auth(),S={},allBookings=[],firstLoad=true,alertsOn=false,unsub=null;
+var fields=["bizName","tagline","hero","color","currency","location","phone","whatsapp","momo","instagram","times","blocked","about","aboutPhoto","photos","p1name","p1price","p1desc","p2name","p2price","p2desc","p3name","p3price","p3desc","a1name","a1price","a2name","a2price","a3name","a3price","emailPublicKey","emailServiceId","emailTemplateId","paystackKey"];
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function waLink(b,text){return"https://wa.me/233"+(b.phone||"").replace(/\D/g,"").slice(-9)+"?text="+encodeURIComponent(text);}
+function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)();[0,250,500].forEach(function(t){var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.25;o.start(c.currentTime+t/1000);o.stop(c.currentTime+t/1000+.2);});}catch(e){}}
+async function enableAlerts(){alertsOn=true;if("Notification" in window)await Notification.requestPermission();beep();$("msg").textContent="Live alerts are on. Keep this page open.";}
+function alertNew(b){if(!alertsOn)return;beep();if(navigator.vibrate)navigator.vibrate([300,100,300]);var t=b.name+" booked "+b.date+" at "+b.time+" ("+b.code+")";$("msg").textContent="New booking: "+t;if("Notification" in window&&Notification.permission==="granted")new Notification("New booking - ATM Photography",{body:t});}
+function sortB(){allBookings.sort(function(a,b){return((b.date||"")+(b.time||"")).localeCompare((a.date||"")+(a.time||""));});}
+function watchBookings(){if(unsub)unsub();firstLoad=true;unsub=db.collection("bookings").onSnapshot(function(snap){snap.docChanges().forEach(function(ch){if(ch.type==="added"&&!firstLoad)alertNew(ch.doc.data());});firstLoad=false;allBookings=[];snap.forEach(function(d){allBookings.push(d.data());});sortB();renderBookings();});}
+async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){$("loginMsg").textContent="Could not log in: "+e.message;}}
+function logout(){if(unsub)unsub();auth.signOut();}
+auth.onAuthStateChanged(function(u){$("loginBox").style.display=u?"none":"block";$("app").style.display=u?"block":"none";if(u){loadSettings();watchBookings();}});
+async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(d.exists){S=d.data();fields.forEach(function(f){if(S[f]!==undefined&&S[f]!=="")$(f).value=S[f];});}checkTomorrowReminders();}catch(e){$("msg").textContent="Error: "+e.message;}}
+async function saveSettings(){var s={};fields.forEach(function(f){var v=$(f).value;if(f.indexOf("price")>-1)v=Number(v)||0;s[f]=v;});S=s;try{await db.collection("settings").doc("site").set(s,{merge:true});$("msg").textContent="Settings saved. Reload the homepage to see them.";window.scrollTo({top:0,behavior:"smooth"});}catch(e){$("msg").textContent="Error: "+e.message;}}
+async function loadBookings(){try{var snap=await db.collection("bookings").get();allBookings=[];snap.forEach(function(d){allBookings.push(d.data());});sortB();renderBookings();$("msg").textContent="Refreshed.";}catch(e){$("msg").textContent="Error: "+e.message;}}
+
+function renderBookings(){
+var today=new Date().toISOString().split("T")[0];
+$("stBookings").textContent=allBookings.length;
+$("stMoney").textContent="GH₵"+allBookings.reduce(function(s,b){return s+((b.status==="Paid"||b.status==="Done")?(Number(b.deposit)||0):0);},0);
+$("stToday").textContent=allBookings.filter(function(b){return b.date===today&&b.status!=="Cancelled";}).length;
+$("stPending").textContent=allBookings.filter(function(b){return b.status==="Pending Deposit";}).length;
+var q=$("search").value.toLowerCase();
+var list=allBookings.filter(function(b){return !q||((b.name||"")+" "+(b.phone||"")+" "+(b.code||"")).toLowerCase().indexOf(q)>-1;});
+var site=location.origin+location.pathname.replace("admin.html","")+"#myphotos";
+$("bookings").innerHTML=list.map(function(b){
+var pk=b.packageName||b.package;
+var m1="Hello "+b.name+", this is ATM Photography.\n\nYour booking is confirmed.\nCode: "+b.code+"\nPackage: "+pk+"\nDate: "+b.date+" at "+b.time+"\nTotal: GH₵"+b.total+" | Deposit: GH₵"+b.deposit+"\nStatus: "+b.status+"\n\nPlease come on time. Thank you!";
+var m2="Hello "+b.name+", your booking "+b.code+" on "+b.date+" at "+b.time+" is waiting for a deposit of GH₵"+b.deposit+" to confirm your slot.\n\nPay online on our website under Check, pay or reschedule, or send MoMo. Thank you!";
+var m3="Hello "+b.name+", a reminder from ATM Photography.\n\nYour shoot is on "+b.date+" at "+b.time+".\nCode: "+b.code+"\n\nPlease come on time and bring your outfits.";
+var m4="Hello "+b.name+", your photos are ready!\n\nOpen "+site+" and enter:\nCode: "+b.code+"\nPhone: "+b.phone+"\n\nThank you for choosing ATM Photography. Please leave us a rating.";
+var d=' data-code="'+esc(b.code)+'" data-date="'+esc(b.date)+'" data-time="'+esc(b.time)+'"';
+return'<div class="card bk"><span class="nm">'+esc(b.name)+' · '+esc(b.code)+'</span><p><span class="badge">'+esc(b.status)+'</span></p><p>'+esc(b.phone)+'<br>'+esc(pk)+'<br>'+esc(b.date)+' at '+esc(b.time)+'<br>Extras: '+((b.extras&&b.extras.length)?esc(b.extras.join(", ")):"None")+'<br>Total GH₵'+esc(b.total)+' · Deposit GH₵'+esc(b.deposit)+(b.reminderSent?'<br>Reminder sent':'')+'</p>'
++'<a class="wa" target="_blank" rel="noopener" href="'+esc(waLink(b,m1))+'">WhatsApp: confirm booking</a>'
++'<a class="wa" target="_blank" rel="noopener" href="'+esc(waLink(b,m2))+'">WhatsApp: deposit reminder</a>'
++'<a class="wa" target="_blank" rel="noopener" href="'+esc(waLink(b,m3))+'">WhatsApp: shoot reminder</a>'
++'<a class="wa" target="_blank" rel="noopener" href="'+esc(waLink(b,m4))+'">WhatsApp: photos ready</a>'
++'<div class="row"><button class="paid" data-st="Paid"'+d+'>Paid</button><button class="done" data-st="Done"'+d+'>Done</button><button class="cancel" data-st="Cancelled"'+d+'>Cancel</button></div></div>';
+}).join("")||'<div class="card">No bookings found.</div>';
+}
+$("bookings").addEventListener("click",function(e){var t=e.target.closest("button[data-st]");if(t)setStatus(t.dataset.code,t.dataset.st,t.dataset.date,t.dataset.time);});
+async function setStatus(code,status,date,time){
+try{await db.collection("bookings").doc(code).update({status:status});
+await db.collection("slots").doc(date+"_"+time).set({date:date,time:time,code:code,status:status==="Cancelled"?"Cancelled":"Booked"},{merge:true});
+$("msg").textContent=code+" is now "+status+".";}catch(e){$("msg").textContent="Error: "+e.message;}
+}
+async function clearAll(){
+if(prompt("This deletes every booking and slot. Type DELETE to continue.")!=="DELETE")return;
+try{var s=await db.collection("bookings").get();for(var i=0;i<s.docs.length;i++)await s.docs[i].ref.delete();
+var sl=await db.collection("slots").get();for(var j=0;j<sl.docs.length;j++)await sl.docs[j].ref.delete();
+$("msg").textContent="All bookings deleted.";}catch(e){$("msg").textContent="Error: "+e.message;}
+}
+async function saveGallery(){
+var code=$("gcode").value.trim().toUpperCase(),name=$("gname").value.trim(),photos=$("gphotos").value.trim(),out=$("gmsg");
+if(!code||!photos){out.textContent="Enter a booking code and at least one photo link.";return;}
+try{await db.collection("galleries").doc(code).set({code:code,name:name,photos:photos,updatedAt:new Date().toISOString()});
+out.textContent="Gallery saved for "+code+". Now send the 'photos ready' WhatsApp from their booking below.";}catch(e){out.textContent="Error: "+e.message;}
+}
+async function loadGalleryAdmin(){
+var code=$("gcode").value.trim().toUpperCase(),out=$("gmsg");
+if(!code){out.textContent="Enter a booking code first.";return;}
+try{var d=await db.collection("galleries").doc(code).get();
+if(!d.exists){out.textContent="No gallery yet for "+code+".";return;}
+$("gname").value=d.data().name||"";$("gphotos").value=d.data().photos||"";out.textContent="Loaded gallery for "+code+".";}catch(e){out.textContent="Error: "+e.message;}
+}
+function tomorrowDate(){var d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+async function getTomorrowBookings(){var snap=await db.collection("bookings").where("date","==",tomorrowDate()).get(),l=[];snap.forEach(function(d){var b=d.data();if(b.status!=="Cancelled"&&b.status!=="Done")l.push(b);});return l;}
+function reminderInfo(l){$("reminderInfo").textContent="Tomorrow ("+tomorrowDate()+"): "+l.length+" booking(s), "+l.filter(function(b){return !b.reminderSent;}).length+" reminder(s) not sent.";}
+async function checkTomorrowReminders(){try{var l=await getTomorrowBookings();reminderInfo(l);if(l.some(function(b){return !b.reminderSent&&b.email;}))sendTomorrowReminders(false);}catch(e){$("reminderInfo").textContent="Error: "+e.message;}}
+async function sendTomorrowReminders(manual){
+var out=$("reminderMsg");out.textContent="Sending reminders...";
+try{
+var l=await getTomorrowBookings(),sent=0,skipped=0;
+emailjs.init({publicKey:S.emailPublicKey||$("emailPublicKey").value});
+for(var i=0;i<l.length;i++){
+var b=l[i];if((b.reminderSent&&!manual)||!b.email){skipped++;continue;}
+await emailjs.send(S.emailServiceId||$("emailServiceId").value,S.emailTemplateId||$("emailTemplateId").value,{to_email:b.email,to_name:b.name,subject:"Reminder: your shoot is tomorrow - "+b.code,message:"Hello "+b.name+",\n\nYour shoot is TOMORROW.\n\nCode: "+b.code+"\nDate: "+b.date+" at "+b.time+"\nPackage: "+(b.packageName||b.package)+"\nLocation: "+(S.location||"")+"\nBalance: GH₵"+((Number(b.total)||0)-(Number(b.deposit)||0))+"\n\nPlease come on time and bring your outfits. See you there!\nATM Photography · "+(S.phone||"")});
+await db.collection("bookings").doc(b.code).update({reminderSent:true,reminderSentAt:new Date().toISOString()});sent++;
+}
+out.textContent="Done. Sent: "+sent+", skipped: "+skipped+".";reminderInfo(await getTomorrowBookings());
+}catch(e){out.textContent="Error: "+e.message;}
+}
+</script>
+</body>
+</html>
