@@ -204,7 +204,7 @@ async function loadSettings(){try{var d=await db.collection("settings").doc("sit
 loadSettings();
 
 function sendMail(b,subject,rows){
-if(!b||!b.email)return;
+if(!b||!b.email||!window.emailjs)return;
 emailjs.init({publicKey:S.emailPublicKey});
 emailjs.send(S.emailServiceId,S.emailTemplateId,{to_email:b.email,subject:subject,message:"<div style='font:16px/1.7 Arial'>"+rows.join("<br>")+"</div>"}).catch(function(e){console.log("Email error",e);});
 }
